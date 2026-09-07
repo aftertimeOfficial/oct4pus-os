@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oct4pus OS — a Linux desktop that's ready when you are</title>
+<meta name="description" content="A Debian-based Linux distribution with a desktop that works out of the box. Free to download.">
+<link rel="icon" href="assets/octopus.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --deep:#161C1F;
+    --slate:#2E3D41;
+    --slate-soft:#3A4B50;
+    --violet:#3E1CA3;
+    --violet-lift:#6B3FE4;
+    --lavender:#C3B4F2;
+    --bone:#ECEAF2;
+    --dim:#9AA6AA;
+    --measure:34rem;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{animation:none!important;transition:none!important}
+  }
+
+  body{
+    background:var(--deep);
+    color:var(--bone);
+    font-family:'Instrument Sans',system-ui,sans-serif;
+    font-size:17px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{max-width:74rem;margin:0 auto;padding:0 2rem}
+
+  a{color:inherit}
+
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;line-height:1.05;font-weight:700;letter-spacing:-.02em}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    min-height:88vh;
+    display:flex;
+    align-items:center;
+    overflow:hidden;
+    background:
+      radial-gradient(120% 90% at 70% 15%, var(--slate-soft) 0%, var(--slate) 42%, var(--deep) 78%);
+  }
+
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1.05fr .95fr;
+    gap:3rem;
+    align-items:center;
+    width:100%;
+    padding:7rem 0 5rem;
+  }
+
+  .mark{
+    position:relative;
+    justify-self:center;
+    width:min(30rem,100%);
+  }
+  .mark img{
+    display:block;
+    width:100%;
+    height:auto;
+    filter:drop-shadow(0 2.2rem 3rem rgba(0,0,0,.45));
+    animation:drift 9s ease-in-out infinite;
+  }
+  @keyframes drift{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-14px)}
+  }
+  @media (prefers-reduced-motion:reduce){.mark img{animation:none}}
+
+  .wordmark{
+    position:absolute;
+    left:50%;
+    bottom:-.35em;
+    transform:translateX(-50%);
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:clamp(3rem,7vw,5.4rem);
+    letter-spacing:-.045em;
+    color:var(--violet);
+    opacity:.5;
+    white-space:nowrap;
+    pointer-events:none;
+  }
+
+  h1{
+    font-size:clamp(2.6rem,5.4vw,4.2rem);
+    margin-bottom:1.4rem;
+  }
+  .lede{
+    font-size:1.2rem;
+    color:#CBD5D8;
+    max-width:30rem;
+    margin-bottom:2.4rem;
+  }
+
+  .actions{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
+
+  .btn{
+    display:inline-block;
+    background:var(--violet-lift);
+    color:#fff;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:500;
+    font-size:1.05rem;
+    padding:.95rem 2rem;
+    border-radius:.6rem;
+    text-decoration:none;
+    transition:background .18s ease;
+  }
+  .btn:hover{background:#7d55f0}
+  .btn:focus-visible,a:focus-visible{outline:2px solid var(--lavender);outline-offset:3px}
+
+  .btn-quiet{
+    color:var(--bone);
+    text-decoration:none;
+    border-bottom:1px solid rgba(236,234,242,.3);
+    padding-bottom:2px;
+  }
+  .btn-quiet:hover{border-color:var(--lavender);color:var(--lavender)}
+
+  .meta{
+    margin-top:1.5rem;
+    font-size:.92rem;
+    color:var(--dim);
+  }
+
+  /* ---------- generic section ---------- */
+  section{padding:6.5rem 0}
+  .lead-h{font-size:clamp(2rem,3.6vw,2.9rem);margin-bottom:1.1rem;max-width:26rem}
+  .lead-p{color:var(--dim);max-width:var(--measure)}
+
+  /* ---------- shots ---------- */
+  .shots{display:grid;gap:5.5rem;margin-top:4.5rem}
+  .shot{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;align-items:center}
+  .shot:nth-child(even) .shot-text{order:2}
+  .shot h3{font-size:1.55rem;margin-bottom:.7rem}
+  .shot p{color:var(--dim);max-width:26rem}
+  .shot figure{
+    border-radius:.75rem;
+    overflow:hidden;
+    background:var(--slate);
+    box-shadow:0 1.4rem 3rem rgba(0,0,0,.4);
+  }
+  .shot img{display:block;width:100%;height:auto}
+
+  /* ---------- specs ---------- */
+  .specs{background:var(--slate);}
+  .spec-list{
+    margin-top:3rem;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));
+    gap:2.5rem 2rem;
+  }
+  .spec dt{font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:500;color:var(--lavender);margin-bottom:.2rem}
+  .spec dd{color:#B7C3C6;font-size:.95rem}
+
+  /* ---------- steps ---------- */
+  .steps{counter-reset:s;margin-top:3.5rem;display:grid;gap:2.5rem;max-width:44rem}
+  .step{counter-increment:s;display:grid;grid-template-columns:2.6rem 1fr;gap:1.4rem;align-items:start}
+  .step::before{
+    content:counter(s);
+    font-family:'Space Grotesk',sans-serif;
+    font-size:1.5rem;
+    font-weight:500;
+    color:var(--violet-lift);
+    line-height:1.2;
+  }
+  .step h3{font-size:1.15rem;margin-bottom:.35rem;font-weight:500}
+  .step p{color:var(--dim);font-size:.97rem}
+  code{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.87em;
+    background:rgba(107,63,228,.16);
+    color:var(--lavender);
+    padding:.15em .45em;
+    border-radius:.25rem;
+  }
+
+  /* ---------- closing ---------- */
+  .closing{text-align:center;padding:7rem 0 5rem}
+  .closing h2{font-size:clamp(2rem,4vw,3rem);margin-bottom:1.6rem}
+  .closing p{color:var(--dim);max-width:28rem;margin:0 auto 2.4rem}
+
+  footer{
+    border-top:1px solid rgba(236,234,242,.09);
+    padding:2.8rem 0 3.5rem;
+    color:var(--dim);
+    font-size:.92rem;
+    display:flex;
+    flex-wrap:wrap;
+    gap:.6rem 2rem;
+    justify-content:space-between;
+  }
+  footer a{color:var(--lavender);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:860px){
+    .hero-grid{grid-template-columns:1fr;gap:3.5rem;padding:5rem 0 4rem;text-align:center}
+    .hero-copy{display:flex;flex-direction:column;align-items:center}
+    .lede{margin-left:auto;margin-right:auto}
+    .actions{justify-content:center}
+    .mark{order:-1;width:min(20rem,80%)}
+    .shot{grid-template-columns:1fr;gap:1.8rem}
+    .shot:nth-child(even) .shot-text{order:0}
+    .shot p{max-width:none}
+    section{padding:4.5rem 0}
+    .wrap{padding:0 1.4rem}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1>A Linux desktop that's ready when you are.</h1>
+      <p class="lede">Oct4pus OS is built on Debian 13 and shipped with the desktop already set up — launcher, dock, weather, system monitor. Install it and start working.</p>
+      <div class="actions">
+        <a class="btn" href="https://github.com/aftertimeOfficial/oct4pus-os/releases/latest">Download Oct4pus OS</a>
+        <a class="btn-quiet" href="#install">How to install it</a>
+      </div>
+      <p class="meta">Version 1.0 · 64-bit · 1.5&nbsp;GB ISO · Free and open source</p>
+    </div>
+    <div class="mark">
+      <img src="assets/octopus.png" alt="The Oct4pus OS octopus logo">
+      <span class="wordmark" aria-hidden="true">OCT4PUS</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section>
+  <div class="wrap">
+    <h2 class="lead-h">Everything's already where you'd want it.</h2>
+    <p class="lead-p">Most distributions hand you a blank desktop and a wiki page. This one comes with the pieces already fitted together.</p>
+
+    <div class="shots">
+
+      <article class="shot">
+        <div class="shot-text">
+          <h3>The desktop, watching itself</h3>
+          <p>Processor and memory sit in the top bar, live. Click through for graphs and the processes eating your machine — no extra app, no extension hunting.</p>
+        </div>
+        <figure><img src="assets/desktop.png" alt="Oct4pus OS desktop showing the octopus wallpaper, the dock, and the open system monitor panel with CPU and memory graphs" loading="lazy"></figure>
+      </article>
+
+      <article class="shot">
+        <div class="shot-text">
+          <h3>Apps on pages, not on a wall</h3>
+          <p>A paged launcher instead of an endless grid. Type to filter, press Enter to open, or flick between pages. Bound to <code>Super</code>&nbsp;+&nbsp;<code>A</code>.</p>
+        </div>
+        <figure><img src="assets/launcher.png" alt="The Oct4pus OS application launcher, showing app icons arranged in a page with a search field at the top" loading="lazy"></figure>
+      </article>
+
+      <article class="shot">
+        <div class="shot-text">
+          <h3>Debian underneath</h3>
+          <p>Debian 13 and GNOME 48, unmodified where it counts. Every package, every repository and every guide written for Debian works here too.</p>
+        </div>
+        <figure><img src="assets/terminal.png" alt="A terminal window running fastfetch, reporting Oct4pus OS 1.0 with Linux kernel 6.12 and GNOME 48.7" loading="lazy"></figure>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section class="specs">
+  <div class="wrap">
+    <h2 class="lead-h">What it needs</h2>
+    <p class="lead-p">If your computer ran anything from the last fifteen years, it will run this.</p>
+    <dl class="spec-list">
+      <div class="spec"><dt>64-bit</dt><dd>Any x86_64 processor, Intel or AMD</dd></div>
+      <div class="spec"><dt>2 GB</dt><dd>Memory to run it. 4 GB to enjoy it</dd></div>
+      <div class="spec"><dt>15 GB</dt><dd>Free disk space for the install</dd></div>
+      <div class="spec"><dt>4 GB</dt><dd>USB stick to boot from</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2 class="lead-h">Getting it onto your machine</h2>
+    <p class="lead-p">Four steps. You can try the whole system from the USB stick before you commit to installing anything.</p>
+
+    <div class="steps">
+      <article class="step">
+        <div>
+          <h3>Download the ISO</h3>
+          <p>Grab the 1.5&nbsp;GB image from the releases page. Check the SHA256 sum listed there if you want to be sure the download came through clean.</p>
+        </div>
+      </article>
+      <article class="step">
+        <div>
+          <h3>Write it to a USB stick</h3>
+          <p>Use <a class="btn-quiet" href="https://etcher.balena.io/">balenaEtcher</a> on Windows, macOS or Linux — pick the ISO, pick the stick, flash. Everything on that stick gets erased.</p>
+        </div>
+      </article>
+      <article class="step">
+        <div>
+          <h3>Boot from it</h3>
+          <p>Restart with the stick plugged in and press the boot menu key while the machine starts — usually <code>F12</code>, sometimes <code>F9</code>, <code>F11</code> or <code>Esc</code>. Choose the USB drive.</p>
+        </div>
+      </article>
+      <article class="step">
+        <div>
+          <h3>Look around, then install</h3>
+          <p>The system runs straight from the stick, so nothing is written to your disk yet. When you're ready, open <strong>Install Oct4pus OS</strong> and the installer walks you through language, disk and account.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="closing">
+  <div class="wrap">
+    <h2>Take it for a spin.</h2>
+    <p>No account, no telemetry, no cost. If it isn't for you, pull the stick out and nothing has changed.</p>
+    <a class="btn" href="https://github.com/aftertimeOfficial/oct4pus-os/releases/latest">Download Oct4pus OS 1.0</a>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <span>Created by Ludo · <a href="https://tiktok.com/@definietlynotludoo">@definietlynotludoo</a> on TikTok</span>
+  <span><a href="https://github.com/aftertimeOfficial/oct4pus-os">Source on GitHub</a> · Built on Debian GNU/Linux</span>
+</footer>
+
+</body>
+</html>
