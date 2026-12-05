@@ -167,9 +167,9 @@ footer a{color:var(--ink)}
   <p class="lead">This is a public beta. Try it first from the USB stick without installing, then install it only on a spare computer.</p>
   <div class="warn"><strong>Be careful:</strong> this is a beta ISO and it has not been tested on much real hardware yet. Do not install it on a computer that holds data you can't lose. Installing next to Windows or another Linux (dual boot) has not been tested yet. Virtual machines have no real graphics card, so the desktop runs badly there: use a real PC.</div>
   <div class="steps">
-    <div class="step"><div><h3>Download the ISO</h3><p>One single file. Download <code class="mono">oct4pus-os-….iso</code> and its <code class="mono">.sha256</code> file from the <a href="https://github.com/aftertimeOfficial/oct4pus-iso/releases/latest">release page</a>, into one folder.</p></div></div>
-    <div class="step"><div><h3>Check it</h3><p>In a terminal, in that folder:</p><pre>sha256sum -c oct4pus-os-*.iso.sha256</pre><p>It must print <code class="mono">OK</code>.</p></div></div>
-    <div class="step"><div><h3>Write it to a USB stick</h3><p>Use Ventoy, balenaEtcher or <code class="mono">dd</code>. The ISO is a single file of about 1.6 GB.</p></div></div>
+    <div class="step"><div><h3>Download the ISO</h3><p>One single file. Download <code class="mono">oct4pus-os-….iso</code> from the <a href="https://github.com/aftertimeOfficial/oct4pus-iso/releases/latest">release page</a>.</p></div></div>
+    
+    <div class="step"><div><h3>Write it to a USB stick</h3><p>Open balenaEtcher (or Rufus, or Ventoy), pick the ISO and your USB stick, press Flash. The ISO is a single file of about 1.6 GB.</p></div></div>
     <div class="step"><div><h3>Try it, then install</h3><p>Start from the stick and pick <em>Try without installing</em> to check screen, Wi-Fi and sound. If all is fine, pick <em>Install Oct4pus OS</em>, then log in: Oct4pus starts on its own.</p></div></div>
     <div class="step"><div><h3>Add the apps you want</h3><p>To keep the ISO light, Firefox, Dolphin, btop and Otto's AI are not preinstalled. Add them with one click from <em>Settings › Oct4pus apps</em> (internet required).</p></div></div>
   </div>
