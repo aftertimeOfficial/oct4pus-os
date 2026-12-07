@@ -4,424 +4,312 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Oct4pus OS — the smoothest system you'll ever try</title>
-<meta name="description" content="Oct4pus OS: a Linux desktop where every window folds out of the Dock and back in. Music, a 3D sound room, a pro equalizer and settings anyone can use. Built on Arch.">
+<meta name="description" content="Oct4pus OS: a Linux desktop where every window folds out of the Dock and back in. Music, a 3D sound room, a hardware-style equalizer. Built on Arch.">
 <link rel="icon" href="assets/octopus.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Doto:wght@500;800;900&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@700;900&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#0e1117; --ink2:#161a22; --line:#262b36;
-  --paper:#f3f1fa; --mist:#a9afbd;
-  --otto:#a594ff; --clock:#ff4f5e; --dusk:#f0c3a8;
-  --dot:"Doto",ui-monospace,monospace; --sans:"Figtree",system-ui,sans-serif;
+  --glass:rgba(232,232,238,.62); --glass-ink:#26282e;
+  --win:#0b0b0c; --edge:rgba(255,255,255,.85);
+  --text:#ececef; --dim:#8d8f97; --clock:#ff4a4f; --copper:#c25a32;
+  --dot:"Doto",ui-monospace,monospace; --mono:"Geist Mono",ui-monospace,monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--ink);color:var(--paper);font-family:var(--sans);font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased}
+html{background:#0d1114;color:var(--text);font-family:var(--mono);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
 body{overflow-x:hidden}
 a{color:inherit}
 img,video{display:block;max-width:100%}
-:focus-visible{outline:2px solid var(--otto);outline-offset:3px;border-radius:6px}
-.wrap{width:min(1180px,92vw);margin:0 auto}
+:focus-visible{outline:2px solid var(--clock);outline-offset:3px}
 
-/* barra in alto */
-.top{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:14px 4vw;transition:background .4s,backdrop-filter .4s}
-.top.solid{background:rgba(14,17,23,.72);backdrop-filter:blur(14px)}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--dot);font-weight:900;font-size:22px;letter-spacing:.02em}
-.brand img{width:30px;height:30px;image-rendering:pixelated}
-.top nav{display:flex;gap:26px;font-size:15px}
-.top nav a{text-decoration:none;color:var(--mist);transition:color .2s}
-.top nav a:hover{color:var(--paper)}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border-radius:999px;background:var(--paper);color:var(--ink);font-weight:700;text-decoration:none;font-size:16px;transition:transform .25s cubic-bezier(.3,1.4,.5,1),background .2s}
-.btn:hover{transform:translateY(-2px) scale(1.03)}
-.btn.ghost{background:transparent;color:var(--paper);box-shadow:inset 0 0 0 1.5px rgba(243,241,250,.35)}
-.top .btn{padding:9px 18px;font-size:14px}
+/* sfondo: il desktop, sempre dietro */
+.wall{position:fixed;inset:0;z-index:-2;background:url(media/wall-desk.jpg) center/cover;filter:blur(18px) brightness(.5);transform:scale(1.1)}
+.wall.alt{background-image:url(media/magnolia.jpg);opacity:0;transition:opacity 1.2s}
+.wall.alt.on{opacity:1}
+
+/* la barra di Oct4pus */
+.bar{position:fixed;top:8px;left:8px;right:8px;z-index:60;height:36px;border-radius:12px;background:var(--glass);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);color:var(--glass-ink);display:flex;align-items:center;gap:10px;padding:0 8px;font-size:14px;box-shadow:0 1px 0 rgba(255,255,255,.5) inset}
+.bar .logo{width:26px;height:26px;display:grid;place-items:center}
+.bar .logo img{width:20px;height:20px;image-rendering:pixelated;filter:grayscale(1) brightness(.35)}
+.ws{display:flex;gap:2px;background:rgba(255,255,255,.35);border-radius:999px;padding:3px}
+.ws a{width:24px;height:22px;border-radius:999px;display:grid;place-items:center;text-decoration:none;color:#8b8d93;font-size:12px;transition:background .35s cubic-bezier(.3,1.4,.5,1),color .3s}
+.ws a.on{background:#fff;color:#222}
+.bar .mid{position:absolute;left:50%;translate:-50% 0;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.4);border-radius:10px;padding:3px 12px}
+.bar .mid i{width:5px;height:5px;border-radius:50%;background:var(--clock)}
+.bar .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.bar .get{background:rgba(255,255,255,.55);border-radius:9px;padding:3px 12px;text-decoration:none;font-weight:600;transition:background .2s}
+.bar .get:hover{background:#fff}
 
 /* apertura */
-.hero{position:relative;height:220vh}
-.hero-stage{position:sticky;top:0;height:100vh;overflow:hidden;display:grid;place-items:center}
-.hero-video{position:absolute;inset:0;display:grid;place-items:center}
-.hero-video .screen{width:100vw;height:100vh;overflow:hidden;will-change:transform,border-radius;transform-origin:50% 60%}
-.hero-video video{width:100%;height:100%;object-fit:cover;filter:blur(var(--blur,9px)) brightness(var(--dim,.55)) saturate(1.1);transform:scale(1.06)}
-.hero-copy{position:relative;z-index:2;text-align:center;padding:0 5vw;will-change:transform,opacity}
-.hero h1{font-family:var(--dot);font-weight:900;font-size:clamp(46px,8.6vw,132px);line-height:.95;letter-spacing:-.01em;text-wrap:balance}
-.hero h1 .ln{display:block;overflow:hidden}
-.hero h1 .ln span{display:inline-block;transform:translateY(105%);animation:rise 1.1s cubic-bezier(.2,.9,.2,1) forwards}
-.hero h1 .ln:nth-child(2) span{animation-delay:.12s}
-.hero h1 .ln:nth-child(3) span{animation-delay:.24s}
-@keyframes rise{to{transform:none}}
-.hero p{max-width:34em;margin:26px auto 0;color:#d9dbe4;font-size:clamp(17px,1.5vw,21px);opacity:0;animation:fade 1s .7s forwards}
-.hero .cta{margin-top:34px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;opacity:0;animation:fade 1s .9s forwards}
-@keyframes fade{to{opacity:1}}
-.scrollcue{position:absolute;bottom:28px;left:50%;translate:-50% 0;z-index:2;font-size:13px;color:var(--mist);display:flex;flex-direction:column;align-items:center;gap:8px}
-.scrollcue i{width:2px;height:34px;background:linear-gradient(var(--paper),transparent);animation:cue 1.8s infinite}
-@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-.hero-caption{position:absolute;left:0;right:0;bottom:6vh;text-align:center;z-index:2;font-size:15px;color:var(--mist);opacity:0}
+.hero{height:230vh;position:relative}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden}
+.desk{position:absolute;inset:0;will-change:transform}
+.desk video{width:100%;height:100%;object-fit:cover;filter:blur(var(--b,10px)) brightness(var(--l,.6))}
+.desk::after{content:"";position:absolute;inset:0;border:var(--edgew,0px) solid var(--edge);border-radius:inherit;pointer-events:none}
+.clock{position:absolute;right:6vw;top:16vh;text-align:right;color:var(--clock);font-family:var(--dot);font-weight:900;font-size:clamp(54px,9vw,128px);line-height:1;letter-spacing:.02em}
+.clock small{display:block;font-family:var(--mono);font-size:14px;color:#e9e3dc;font-weight:400;letter-spacing:0;margin-top:8px}
+.title{position:absolute;left:6vw;bottom:15vh;max-width:min(820px,88vw)}
+.title h1{font-family:var(--dot);font-weight:900;font-size:clamp(44px,7.4vw,108px);line-height:.95;letter-spacing:-.01em}
+.title h1 span{display:block;clip-path:inset(0 100% 0 0);animation:type 1s steps(18,end) forwards}
+.title h1 span:nth-child(2){animation-delay:.9s}
+.title h1 span:nth-child(3){animation-delay:1.8s}
+@keyframes type{to{clip-path:inset(0 0 0 0)}}
+.title p{margin-top:22px;color:#d4d5da;max-width:36em;opacity:0;animation:show .8s 2.6s forwards}
+@keyframes show{to{opacity:1}}
+.rec{position:absolute;left:6vw;top:15vh;display:flex;align-items:center;gap:8px;font-size:13px;color:#e9e3dc;opacity:.9}
+.rec i{width:8px;height:8px;border-radius:50%;background:var(--clock);animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
 
-/* sezioni */
-section{position:relative}
-.kicker{font-family:var(--dot);font-weight:800;color:var(--clock);font-size:20px;letter-spacing:.04em}
-h2{font-family:var(--dot);font-weight:900;font-size:clamp(40px,6.4vw,96px);line-height:.98;letter-spacing:-.01em;margin-top:10px;text-wrap:balance}
-.lead{color:#cfd2dc;font-size:clamp(18px,1.6vw,22px);max-width:32em;margin-top:22px}
-.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s cubic-bezier(.2,.9,.2,1),transform .9s cubic-bezier(.2,.9,.2,1)}
-.reveal.in{opacity:1;transform:none}
+/* finestre di Oct4pus */
+.zone{position:relative;padding:18vh 5vw 10vh;display:grid;gap:5vh;justify-items:center}
+.win{position:relative;width:min(1160px,100%);background:var(--win);border:1.5px solid var(--edge);border-radius:14px;overflow:hidden;transform-origin:50% 100%;box-shadow:0 30px 90px -20px rgba(0,0,0,.75);clip-path:polygon(var(--a,47%) 100%,var(--bb,53%) 100%,var(--c,53%) var(--d,100%),var(--e,47%) var(--d,100%));transition:filter .4s}
+.win.small{width:min(560px,100%)}
+.win .tb{display:flex;align-items:center;gap:12px;padding:12px 16px 10px;font-size:14px}
+.win .tb b{font-weight:500}
+.win .tb span{color:var(--dim);font-size:13px}
+.pills{margin-left:auto;display:flex;gap:6px;padding:3px;border:1.5px solid rgba(255,255,255,.75);border-radius:999px}
+.pills button{width:16px;height:16px;border-radius:50%;border:0;background:#e9e9ec;color:#333;font:600 11px/16px var(--mono);cursor:pointer;display:grid;place-items:center;transition:transform .2s cubic-bezier(.3,1.6,.5,1),background .2s}
+.pills button:hover{transform:scale(1.25)}
+.pills button.x:hover{background:var(--clock);color:#fff}
+.win .body{padding:0 16px 16px}
+.win .body img,.win .body video{width:100%;border-radius:8px}
+.win.folding{transition:clip-path .55s cubic-bezier(.5,0,.75,0),transform .55s cubic-bezier(.5,0,.75,0),opacity .55s}
+.win.gone{display:none}
 
-/* la piega: i video entrano dal basso come le finestre dal Dock */
-.fold{position:relative;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 40px 120px -30px rgba(0,0,0,.8);clip-path:polygon(var(--a,46%) 100%,var(--b,54%) 100%,var(--c,54%) var(--d,100%),var(--e,46%) var(--d,100%));will-change:clip-path}
-.fold video{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.say{width:min(1160px,100%);display:grid;grid-template-columns:auto 1fr;gap:4vw;align-items:end}
+.say h2{font-family:var(--dot);font-weight:900;font-size:clamp(38px,5.6vw,84px);line-height:.95;letter-spacing:-.01em}
+.say p{color:#c9cad1;max-width:34em;font-size:15px}
+.say .num{font-family:var(--dot);color:var(--clock);font-size:22px;font-weight:900}
+.pair{width:min(1160px,100%);display:grid;grid-template-columns:528px 1fr;gap:5vh 30px;align-items:start}
+.pair .win{width:100%}
+.note{font-size:14px;color:var(--dim);margin-top:12px;padding:0 2px}
+.note b{color:var(--text);font-weight:500}
 
-/* tutto fluido */
-.smooth{height:420vh}
-.smooth-stage{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
-.smooth-head{padding:0 4vw;margin-bottom:5vh}
-.rail{display:flex;gap:22px;padding:0 4vw;will-change:transform}
-.card{flex:0 0 clamp(270px,27vw,370px);min-height:300px;padding:28px;border-radius:22px;background:var(--ink2);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;transition:transform .4s cubic-bezier(.3,1.3,.5,1),border-color .3s}
-.card:hover{transform:translateY(-6px);border-color:#3a4150}
-.card h3{font-family:var(--dot);font-weight:900;font-size:30px;line-height:1.05}
-.card p{color:var(--mist);font-size:16px;margin-top:14px}
-.card .glyph{width:64px;height:64px}
-.card.big{flex-basis:clamp(320px,34vw,460px);background:linear-gradient(160deg,#20193d,#121520 70%);border-color:#3a2f6b}
+/* terminale per installare */
+.term .body{font-size:15px;line-height:1.9;padding:8px 22px 24px}
+.term .p{color:var(--clock)}
+.term .c{color:var(--dim)}
+.term a.dl{display:inline-block;margin:14px 0 6px;padding:8px 18px;border-radius:9px;background:#ececef;color:#111;text-decoration:none;font-weight:600;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.term a.dl:hover{transform:scale(1.04)}
+.cursor{display:inline-block;width:9px;height:17px;background:var(--text);vertical-align:-3px;animation:blink 1s steps(2) infinite}
 
-/* musica */
-.music{padding:20vh 0 14vh;overflow:hidden}
-.music h2 .w{display:inline-block}
-.wave{position:absolute;inset:auto 0 0 0;height:46vh;opacity:.55;pointer-events:none}
-.mgrid{display:grid;grid-template-columns:1.35fr 1fr;gap:26px;margin-top:8vh;align-items:start}
-.mgrid .side{display:grid;gap:26px}
-.cap{margin-top:14px;color:var(--mist);font-size:15px}
-.cap b{color:var(--paper);font-weight:700}
-.eqfacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
-.chip{padding:8px 14px;border-radius:999px;border:1px solid var(--line);font-size:14px;color:#d6d8e1;background:rgba(255,255,255,.02)}
+/* Dock: le finestre chiuse finiscono qui */
+.dock{position:fixed;left:50%;bottom:10px;translate:-50% 0;z-index:60;display:flex;gap:8px;padding:6px;border-radius:16px;background:rgba(232,232,238,.28);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:opacity .3s,transform .4s cubic-bezier(.3,1.4,.5,1)}
+.dock:empty{opacity:0;transform:translateY(20px);pointer-events:none}
+.dock button{border:0;cursor:pointer;background:rgba(255,255,255,.75);color:#222;font:500 13px var(--mono);padding:8px 12px;border-radius:11px;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.dock button:hover{transform:translateY(-4px) scale(1.06)}
 
-/* sala 3d */
-.room{padding:16vh 0}
-.room h2,.easy h2{font-size:clamp(36px,4.8vw,74px)}
-.room-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:6vw;align-items:center}
-.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:30px}
-.modes span{padding:14px 10px;border-radius:14px;background:var(--ink2);border:1px solid var(--line);text-align:center;font-family:var(--dot);font-weight:800;font-size:19px;transition:background .3s,color .3s,transform .3s}
-.modes span.on{background:var(--otto);color:var(--ink);transform:scale(1.04)}
+footer{padding:10vh 5vw 14vh;color:var(--dim);font-size:13px;text-align:center}
 
-/* facile */
-.easy{padding:16vh 0}
-.easy-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:6vw;align-items:center}
-.list{list-style:none;margin-top:28px;display:grid;gap:2px}
-.list li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:17px}
-.list li span:last-child{color:var(--mist);text-align:right}
-
-/* tre stili */
-.looks{padding:12vh 0}
-.looks-row{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:6vh}
-.look{padding:30px;border-radius:22px;border:1px solid var(--line);min-height:240px}
-.look h3{font-family:var(--dot);font-weight:900;font-size:32px}
-.look p{color:var(--mist);margin-top:12px;font-size:16px}
-.look.purple{background:linear-gradient(150deg,#2b2350,#151826)}
-.look.black{background:#050506}
-.look.evil{background:linear-gradient(150deg,#2a0d12,#0b0a0d)}
-.look.evil h3{color:var(--clock)}
-.look code{font-family:ui-monospace,monospace;color:var(--paper);background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px}
-.inside{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 4vw;margin-top:9vh}
-.inside h4{font-size:18px;font-weight:700}
-.inside p{color:var(--mist);font-size:16px;margin-top:6px}
-
-/* scarica */
-.get{padding:16vh 0 12vh}
-.get-card{border-radius:28px;padding:clamp(28px,5vw,64px);background:radial-gradient(120% 140% at 0% 0%,#2a2152 0%,#141720 55%);border:1px solid #33295e}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:40px;counter-reset:s}
-.steps div{counter-increment:s}
-.steps div::before{content:counter(s);font-family:var(--dot);font-weight:900;font-size:54px;color:var(--otto);display:block;line-height:1}
-.steps h4{margin-top:10px;font-size:19px}
-.steps p{color:#c9ccd6;font-size:16px;margin-top:6px}
-.warn{margin-top:40px;padding-top:26px;border-top:1px solid #3a3160;color:#c9ccd6;font-size:15px;display:grid;gap:8px}
-.warn b{color:var(--dusk)}
-footer{padding:8vh 0 10vh;color:var(--mist);font-size:15px}
-footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:30px}
-
-@media (max-width:900px){
-  .top nav{display:none}
-  .mgrid,.room-grid,.easy-grid,.looks-row,.inside,.steps{grid-template-columns:1fr}
-  .room-grid .fold{order:-1}
-  .smooth{height:auto}
-  .smooth-stage{position:relative;height:auto;padding:14vh 0}
-  .rail{flex-direction:column;transform:none!important}
-  .card,.card.big{flex-basis:auto}
+@media (max-width:860px){
+  .bar .mid{display:none}
+  .pair,.say{grid-template-columns:1fr}
+  .clock{top:12vh;right:5vw}
 }
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  .hero h1 .ln span{transform:none}
-  .hero p,.hero .cta{opacity:1}
-  .reveal{opacity:1;transform:none}
-  .fold{clip-path:none}
+  *{animation:none!important;transition:none!important}
+  .title h1 span{clip-path:none}.title p{opacity:1}
+  .win{clip-path:none}
 }
 </style>
 </head>
 <body>
+<div class="wall"></div><div class="wall alt" id="wall2"></div>
 
-<header class="top" id="top">
-  <a class="brand" href="#"><img src="assets/octopus.png" alt="">Oct4pus</a>
-  <nav>
-    <a href="#smooth">Smooth</a>
-    <a href="#music">Music</a>
-    <a href="#room">3D Room</a>
-    <a href="#easy">Settings</a>
-    <a href="#get">Install</a>
+<header class="bar">
+  <div class="logo"><img src="assets/octopus.png" alt="Oct4pus"></div>
+  <nav class="ws" id="ws" aria-label="Sections">
+    <a href="#top" class="on" title="Home">1</a><a href="#music" title="Music">2</a><a href="#room" title="3D Room">3</a><a href="#settings" title="Settings">4</a><a href="#evil" title="Evil mode">5</a><a href="#install" title="Install">6</a>
   </nav>
-  <a class="btn" href="https://github.com/aftertimeOfficial/oct4pus-iso/releases/latest">Download</a>
+  <div class="mid"><i></i><span id="date">Mon, Dec 7</span><span id="time">23:44</span></div>
+  <div class="right"><a class="get" href="https://github.com/aftertimeOfficial/oct4pus-iso/releases/latest">Download</a></div>
 </header>
 
-<section class="hero" id="hero">
-  <div class="hero-stage">
-    <div class="hero-video"><div class="screen" id="screen">
-      <video id="heroVid" src="media/hero.mp4" poster="media/hero.jpg" autoplay muted loop playsinline preload="auto"></video>
-    </div></div>
-    <div class="hero-copy" id="heroCopy">
-      <h1><span class="ln"><span>The smoothest</span></span><span class="ln"><span>system you'll</span></span><span class="ln"><span>ever try</span></span></h1>
-      <p>Every window folds out of the Dock and back into it. Recorded live on a ThinkPad from 2011.</p>
-      <div class="cta">
-        <a class="btn" href="https://github.com/aftertimeOfficial/oct4pus-iso/releases/latest">Download the beta</a>
-        <a class="btn ghost" href="#smooth">See it move</a>
-      </div>
+<section class="hero" id="top">
+  <div class="stage">
+    <div class="desk" id="desk">
+      <video id="heroVid" src="media/hero.mp4" poster="media/hero.jpg" autoplay muted loop playsinline></video>
     </div>
-    <div class="hero-caption" id="heroCap">Real recording. No editing, no speed-up.</div>
-    <div class="scrollcue" id="cue">Scroll<i></i></div>
-  </div>
-</section>
-
-<section class="smooth" id="smooth">
-  <div class="smooth-stage">
-    <div class="smooth-head">
-      <div class="kicker reveal">Smooth, everywhere</div>
-      <h2 class="reveal">Nothing pops in.<br>Everything flows.</h2>
-    </div>
-    <div class="rail" id="rail">
-      <div class="card big">
-        <svg class="glyph" viewBox="0 0 64 64" fill="none"><path d="M10 10h44v26L40 58H24L10 36z" fill="#a594ff" opacity=".9"/><rect x="26" y="54" width="12" height="6" rx="2" fill="#ff4f5e"/></svg>
-        <div><h3>Windows fold out of the Dock</h3><p>Open an app and it unfolds from its own icon, like paper. Close it and it folds back to where it came from.</p></div>
-      </div>
-      <div class="card">
-        <svg class="glyph" viewBox="0 0 64 64" fill="none"><rect x="8" y="12" width="48" height="34" rx="6" stroke="#a594ff" stroke-width="3"/><path d="M26 52h12" stroke="#ff4f5e" stroke-width="4" stroke-linecap="round"/><path d="M32 46v-8" stroke="#a594ff" stroke-width="3"/></svg>
-        <div><h3>Minimize into its icon</h3><p>The yellow button sends a window down into the Dock with the same fold, and brings it back up.</p></div>
-      </div>
-      <div class="card">
-        <svg class="glyph" viewBox="0 0 64 64" fill="none"><g fill="#ff4f5e"><circle cx="16" cy="20" r="3"/><circle cx="24" cy="20" r="3"/><circle cx="16" cy="28" r="3"/><circle cx="24" cy="36" r="3"/><circle cx="40" cy="20" r="3"/><circle cx="48" cy="28" r="3"/><circle cx="40" cy="36" r="3"/><circle cx="48" cy="44" r="3"/></g></svg>
-        <div><h3>The clock flies home</h3><p>Unlock, and the dotted clock flies from the lock screen straight into its place on your desktop.</p></div>
-      </div>
-      <div class="card">
-        <svg class="glyph" viewBox="0 0 64 64" fill="none"><rect x="6" y="10" width="52" height="40" rx="6" fill="#20263a"/><rect x="20" y="20" width="24" height="18" rx="3" fill="#a594ff"/></svg>
-        <div><h3>Lock without losing the view</h3><p>When you lock, your wallpaper stays still. Only windows, bar and widgets shrink away into the middle.</p></div>
-      </div>
-      <div class="card">
-        <svg class="glyph" viewBox="0 0 64 64" fill="none"><path d="M12 22 32 10l20 12v22L32 56 12 44z" stroke="#a594ff" stroke-width="3"/><path d="M12 22l20 12 20-12M32 34v22" stroke="#a594ff" stroke-width="3"/></svg>
-        <div><h3>Desktops on a cube</h3><p>See all your desktops on a cube, spin it and pick the one you want.</p></div>
-      </div>
-      <div class="card">
-        <svg class="glyph" viewBox="0 0 64 64" fill="none"><rect x="14" y="8" width="36" height="12" rx="6" fill="#0b0d12" stroke="#a594ff" stroke-width="2"/><path d="M14 40c6-10 12 10 18 0s12 10 18 0" stroke="#ff4f5e" stroke-width="3" stroke-linecap="round"/></svg>
-        <div><h3>A liquid island for music</h3><p>Minimize the window that's playing and it melts into the island at the top of the screen.</p></div>
-      </div>
-      <div class="card">
-        <svg class="glyph" viewBox="0 0 64 64" fill="none"><path d="M36 6 16 36h14l-4 22 22-32H34z" fill="#f0c3a8"/></svg>
-        <div><h3>A boost on every launch</h3><p>When you open an app, the processor and graphics speed up first, so it arrives sooner.</p></div>
-      </div>
-      <div class="card">
-        <svg class="glyph" viewBox="0 0 64 64" fill="none"><rect x="8" y="14" width="48" height="30" rx="5" stroke="#a594ff" stroke-width="3"/><path d="M4 50h56" stroke="#a594ff" stroke-width="3" stroke-linecap="round"/></svg>
-        <div><h3>Light on old laptops</h3><p>Built and tested on a 2011 ThinkPad X220 with 8 GB of memory. Heavy effects pause during full-screen video and games.</p></div>
-      </div>
+    <div class="rec" id="rec"><i></i>recorded live on a 2011 ThinkPad</div>
+    <div class="clock" id="bigclock"><span id="bigtime">23:44</span><small id="bigdate">Monday, December 7</small></div>
+    <div class="title" id="title">
+      <h1><span>The smoothest</span><span>system you'll</span><span>ever try</span></h1>
+      <p>Every window folds out of its icon in the Dock and folds back in when you close it. No speed-up, no editing.</p>
     </div>
   </div>
 </section>
 
-<section class="music" id="music">
-  <canvas class="wave" id="wave" aria-hidden="true"></canvas>
-  <div class="wrap">
-    <div class="kicker reveal">Built around sound</div>
-    <h2 class="reveal">Listen to music.<br>Watch it move.</h2>
-    <p class="lead reveal">Your song lives on the desktop: a vinyl that spins, a card with the cover, controls right in the bar. Open the equalizer and shape every frequency yourself.</p>
-    <div class="mgrid">
-      <figure>
-        <div class="fold"><video src="media/proeq.mp4" poster="media/proeq.jpg" muted loop playsinline preload="none"></video></div>
-        <figcaption class="cap"><b>Master EQ.</b> Ten bands from 31 Hz to 16 kHz, bass, mid, treble and width, and a live curve of what you hear.</figcaption>
-        <div class="eqfacts reveal"><span class="chip">Flat</span><span class="chip">Bass</span><span class="chip">Voice</span><span class="chip">Rock</span><span class="chip">Electronic</span><span class="chip">Classic</span><span class="chip">Podcast</span><span class="chip">Night</span></div>
-      </figure>
-      <div class="side">
-        <figure>
-          <div class="fold"><video src="media/mixer.mp4" poster="media/mixer.jpg" muted loop playsinline preload="none"></video></div>
-          <figcaption class="cap"><b>Mixer and vinyl.</b> Volume for each app, and a record that turns with your song.</figcaption>
-        </figure>
-        <figure>
-          <div class="fold"><video src="media/music.mp4" poster="media/music.jpg" muted loop playsinline preload="none"></video></div>
-          <figcaption class="cap"><b>Now playing.</b> Cover, title and controls from any player, YouTube Music included.</figcaption>
-        </figure>
-      </div>
-    </div>
+<section class="zone" id="music" data-wall="alt">
+  <div class="say">
+    <span class="num">02</span>
+    <div><h2>Listen to music.</h2><p>The player sits right under the bar. Pick a preset or drag each band yourself, and watch the equalizer light up.</p></div>
   </div>
-</section>
-
-<section class="room" id="room">
-  <div class="wrap room-grid">
+  <div class="pair">
     <div>
-      <div class="kicker reveal">3D Room</div>
-      <h2 class="reveal">Put the music around you.</h2>
-      <p class="lead reveal">Put on any stereo headphones and drag the two speakers around the room. The sound comes from where you put them.</p>
-      <div class="modes reveal" id="modes"><span>Studio</span><span>Concert</span><span>Karaoke</span><span>Cinema</span><span>Night</span><span>Bedroom</span></div>
-      <p class="cap reveal">Tune the room echo and the 3D intensity, or lower the voice for karaoke.</p>
+      <article class="win" data-name="Music">
+        <div class="tb"><b>Music</b><span>Now playing</span><div class="pills"><button aria-label="Minimize">–</button><button aria-label="Maximize">+</button><button class="x" aria-label="Close">×</button></div></div>
+        <div class="body"><video src="media/eq.mp4" poster="media/eq.jpg" muted loop playsinline preload="none"></video></div>
+      </article>
+      <p class="note"><b>Ten bands, eight presets.</b> Right under the bar, next to the song.</p>
     </div>
-    <div class="fold"><video src="media/room.mp4" poster="media/room.jpg" muted loop playsinline preload="none"></video></div>
-  </div>
-</section>
-
-<section class="easy" id="easy">
-  <div class="wrap easy-grid">
-    <div class="fold"><video src="media/settings.mp4" poster="media/settings.jpg" muted loop playsinline preload="none"></video></div>
     <div>
-      <div class="kicker reveal">Easy to use</div>
-      <h2 class="reveal">One place for every setting.</h2>
-      <p class="lead reveal">No config files, no terminal. Change how it looks and how it works with switches and sliders.</p>
-      <ul class="list reveal">
-        <li><span>Appearance</span><span>colors and animations</span></li>
-        <li><span>Blur and transparency</span><span>glass, panels, terminal</span></li>
-        <li><span>Bar and Dock</span><span>buttons and clock</span></li>
-        <li><span>Sound</span><span>volume and equalizer</span></li>
-        <li><span>Power and performance</span><span>battery, CPU, GPU</span></li>
-        <li><span>Desktop</span><span>widgets and weather</span></li>
-      </ul>
+      <article class="win" data-name="Master EQ">
+        <div class="tb"><b>Master EQ</b><span>10 band / pre / tone</span><div class="pills"><button aria-label="Minimize">–</button><button aria-label="Maximize">+</button><button class="x" aria-label="Close">×</button></div></div>
+        <div class="body"><img src="media/masteq.jpg" alt="Oct4pus Master EQ: tone knobs, ten faders, an LCD curve and a master fader" loading="lazy"></div>
+      </article>
+      <p class="note"><b>Want more?</b> Open the Master EQ: knobs for bass, mid, treble and width, a live curve on the LCD, and a master fader with meters.</p>
     </div>
   </div>
 </section>
 
-<section class="looks" id="looks">
-  <div class="wrap">
-    <div class="kicker reveal">Three looks, one system</div>
-    <h2 class="reveal">Pick the mood.</h2>
-    <div class="looks-row">
-      <div class="look purple reveal"><h3>Purple Ring</h3><p>The default. Glass panels, a violet octopus, live wallpapers and widgets that follow your music.</p></div>
-      <div class="look black reveal"><h3>Black Ring</h3><p>All black, a thin bar on top, only what you need. Much less memory.</p></div>
-      <div class="look evil reveal"><h3>Evil mode</h3><p>Type <code>evil</code> in the terminal: notifications, screenshots and recordings go off and the network is locked down. <code>kill evil</code> wipes it all.</p></div>
-    </div>
-    <div class="inside">
-      <div class="reveal"><h4>Oct4pus Store</h4><p>Apps from pacman, the AUR and Flatpak in one place, plus Wine and Proton for Windows software.</p></div>
-      <div class="reveal"><h4>Otto</h4><p>The pixel octopus lives on your desktop, reacts to what you do and talks back in your language.</p></div>
-      <div class="reveal"><h4>Oct4pus Tools</h4><p>A retro green terminal for network checks, security, privacy and file recovery. BlackArch can be switched on from here.</p></div>
-      <div class="reveal"><h4>Glass and widgets</h4><p>Floating bar, Dock, a music card, a vinyl player, a dotted clock and live wallpapers.</p></div>
-      <div class="reveal"><h4>Six languages</h4><p>English, Italian, Spanish, French, German and Portuguese.</p></div>
-      <div class="reveal"><h4>Built on Arch</h4><p>Runs on CachyOS with the Mango window manager on Wayland.</p></div>
-    </div>
+<section class="zone" id="room">
+  <div class="say">
+    <span class="num">03</span>
+    <div><h2>Put the band in the room.</h2><p>Put on any stereo headphones and drag the two speakers around you. The sound comes from where you leave them. Studio, Concert, Karaoke, Cinema, Night, Bedroom.</p></div>
   </div>
+  <article class="win" data-name="3D Room">
+    <div class="tb"><b>3D equalizer</b><span>use headphones</span><div class="pills"><button aria-label="Minimize">–</button><button aria-label="Maximize">+</button><button class="x" aria-label="Close">×</button></div></div>
+    <div class="body"><img src="media/room3d.jpg" alt="The 3D equalizer: a dark room with two speakers, modes and sliders" loading="lazy"></div>
+  </article>
 </section>
 
-<section class="get" id="get">
-  <div class="wrap">
-    <div class="get-card reveal">
-      <div class="kicker">Public beta</div>
-      <h2>Try it today.</h2>
-      <div class="steps">
-        <div><h4>Download the ISO</h4><p>One file, about 1.6 GB, from the <a href="https://github.com/aftertimeOfficial/oct4pus-iso/releases/latest">release page</a>.</p></div>
-        <div><h4>Flash a USB stick</h4><p>Open balenaEtcher, Rufus or Ventoy, pick the ISO and your stick, press Flash.</p></div>
-        <div><h4>Try, then install</h4><p>Start from the stick and pick Try without installing. If screen, Wi-Fi and sound work, pick Install Oct4pus OS.</p></div>
-      </div>
-      <div style="margin-top:38px"><a class="btn" href="https://github.com/aftertimeOfficial/oct4pus-iso/releases/latest">Download the beta</a></div>
-      <div class="warn">
-        <div><b>This is a beta.</b> It hasn't been tested on much real hardware yet: install it on a spare computer, not one with data you can't lose.</div>
-        <div>Installing next to Windows or another Linux has not been tested yet. Virtual machines have no real graphics card, so use a real PC.</div>
-      </div>
-    </div>
+<section class="zone" id="settings">
+  <div class="say">
+    <span class="num">04</span>
+    <div><h2>Easy to use.</h2><p>Colours, glass, the bar, sound, power. Everything is a switch or a slider in one app. You never have to open a config file.</p></div>
   </div>
+  <article class="win" data-name="Settings">
+    <div class="tb"><b>Settings</b><span>Oct4pus OS</span><div class="pills"><button aria-label="Minimize">–</button><button aria-label="Maximize">+</button><button class="x" aria-label="Close">×</button></div></div>
+    <div class="body"><video src="media/settings.mp4" poster="media/settings.jpg" muted loop playsinline preload="none"></video></div>
+  </article>
 </section>
 
-<footer>
-  <div class="wrap">
-    <div>Oct4pus OS is an independent project, not affiliated with Arch Linux, CachyOS, BlackArch or Mango.</div>
-    <div>Made by <a href="https://www.tiktok.com/@imludo334">@imludo334</a> · <a href="https://github.com/aftertimeOfficial/oct4pus-os">GitHub</a></div>
+<section class="zone" id="evil">
+  <div class="say">
+    <span class="num">05</span>
+    <div><h2>Type evil.</h2><p>Everything turns black and red. Notifications, screenshots and recordings stop, traffic goes through Tor and the terminal runs from RAM. Type kill evil and it's all gone.</p></div>
   </div>
-</footer>
+  <article class="win" data-name="Evil Octa">
+    <div class="tb"><b>Evil Octa</b><span>monitor</span><div class="pills"><button aria-label="Minimize">–</button><button aria-label="Maximize">+</button><button class="x" aria-label="Close">×</button></div></div>
+    <div class="body"><video src="media/evil.mp4" poster="media/evil.jpg" muted loop playsinline preload="none"></video></div>
+  </article>
+</section>
+
+<section class="zone" id="install">
+  <div class="say">
+    <span class="num">06</span>
+    <div><h2>Try it.</h2><p>It's a public beta. Use a spare computer.</p></div>
+  </div>
+  <article class="win term" data-name="Terminal">
+    <div class="tb"><b>kitty</b><span>~</span><div class="pills"><button aria-label="Minimize">–</button><button aria-label="Maximize">+</button><button class="x" aria-label="Close">×</button></div></div>
+    <div class="body">
+      <div><span class="p">ludo@oct4pus</span> ~ install</div>
+      <div><span class="c">1.</span> Download the ISO, one file of about 1.6 GB.</div>
+      <div><span class="c">2.</span> Flash it to a USB stick with balenaEtcher, Rufus or Ventoy.</div>
+      <div><span class="c">3.</span> Boot from the stick, pick "Try without installing", check screen, Wi-Fi and sound.</div>
+      <div><span class="c">4.</span> All good? Pick "Install Oct4pus OS".</div>
+      <a class="dl" href="https://github.com/aftertimeOfficial/oct4pus-iso/releases/latest">Download the beta</a>
+      <div class="c">beta: not tested on much hardware yet, dual boot not tested, virtual machines run it badly.</div>
+      <div><span class="p">ludo@oct4pus</span> ~ <span class="cursor"></span></div>
+    </div>
+  </article>
+</section>
+
+<footer>Oct4pus OS is an independent project on Arch Linux, CachyOS and Mango. Made by <a href="https://www.tiktok.com/@imludo334">@imludo334</a> · <a href="https://github.com/aftertimeOfficial/oct4pus-os">GitHub</a></footer>
+
+<nav class="dock" id="dock" aria-label="Closed windows"></nav>
 
 <script>
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ease = t => 1 - Math.pow(1 - t, 3);
-  const top = document.getElementById('top');
+  const $ = id => document.getElementById(id);
 
-  // testi che entrano
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: .15 });
-  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  // ora vera, come la barra di Oct4pus
+  const pad = n => String(n).padStart(2, '0');
+  function tick() {
+    const d = new Date(), t = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    $('time').textContent = t; $('bigtime').textContent = t;
+    $('date').textContent = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    $('bigdate').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  }
+  tick(); setInterval(tick, 5000);
 
   // i video partono solo quando si vedono
   const vio = new IntersectionObserver(es => es.forEach(e => {
-    const v = e.target;
-    if (e.isIntersecting) { if (v.preload === 'none') v.preload = 'auto'; v.play().catch(() => {}) } else v.pause();
-  }), { threshold: .2 });
-  document.querySelectorAll('.fold video').forEach(v => vio.observe(v));
+    const v = e.target; if (e.isIntersecting) { v.preload = 'auto'; v.play().catch(() => {}) } else v.pause();
+  }), { threshold: .25 });
+  document.querySelectorAll('.win video').forEach(v => vio.observe(v));
 
-  // modalita' della Sala 3D che si accendono a turno
-  const modes = [...document.querySelectorAll('#modes span')]; let mi = 0;
-  if (!reduce) setInterval(() => { modes.forEach((m, i) => m.classList.toggle('on', i === mi)); mi = (mi + 1) % modes.length }, 1100);
+  // desktop 1-6 nella barra = sezione in cui sei; sfondo con i fiori nella musica
+  const ws = [...document.querySelectorAll('#ws a')];
+  const secs = ['top', 'music', 'room', 'settings', 'evil', 'install'].map($);
+  const wall2 = $('wall2');
 
-  // onda della musica
-  const cv = document.getElementById('wave'), cx = cv.getContext('2d');
-  let W = 0, H = 0;
-  const size = () => { const r = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * r; cv.height = H * r; cx.setTransform(r, 0, 0, r, 0, 0) };
-  size(); addEventListener('resize', size);
-  let waveOn = false;
-  new IntersectionObserver(es => { waveOn = es[0].isIntersecting }).observe(cv);
+  // chiudi e minimizza davvero: la finestra si piega verso il basso e va nel Dock
+  const dock = $('dock');
+  document.querySelectorAll('.win').forEach(w => {
+    const [mn, mx, x] = w.querySelectorAll('.pills button');
+    const away = () => {
+      if (w.classList.contains('folding')) return;
+      w.classList.add('folding'); w.style.setProperty('--fold', '1');
+      setTimeout(() => {
+        w.classList.add('gone'); w.classList.remove('folding');
+        const b = document.createElement('button'); b.textContent = w.dataset.name;
+        b.onclick = () => { b.remove(); w.classList.remove('gone'); w.style.setProperty('--fold', '0'); w.dataset.reopen = performance.now(); w.scrollIntoView({ behavior: 'smooth', block: 'center' }) };
+        dock.appendChild(b);
+      }, 560);
+    };
+    mn.onclick = away; x.onclick = away;
+    mx.onclick = () => { const el = w.querySelector('video,img'); (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el) };
+  });
 
-  const hero = document.getElementById('hero'), screen = document.getElementById('screen'), vid = document.getElementById('heroVid');
-  const copy = document.getElementById('heroCopy'), cue = document.getElementById('cue'), cap = document.getElementById('heroCap');
-  const smooth = document.getElementById('smooth'), rail = document.getElementById('rail');
-  const folds = [...document.querySelectorAll('.fold')];
-  const mobile = () => innerWidth <= 900;
+  // la piega: lato lontano prima, lato vicino all'icona dopo (come in Mango)
+  function shape(w, p) {
+    const far = ease(clamp(p * 1.3)), near = p * p * (3 - 2 * p);
+    const hn = 3 + 47 * near, hf = 3 + 47 * far;
+    w.style.setProperty('--a', (50 - hn) + '%'); w.style.setProperty('--bb', (50 + hn) + '%');
+    w.style.setProperty('--c', (50 + hf) + '%'); w.style.setProperty('--e', (50 - hf) + '%');
+    w.style.setProperty('--d', (100 - 100 * far) + '%');
+  }
+  const wins = [...document.querySelectorAll('.win')];
 
-  function frame(t) {
+  function frame() {
     const y = scrollY, vh = innerHeight;
-    top.classList.toggle('solid', y > vh * .9);
 
-    // apertura: il video si mette a fuoco e diventa uno schermo
-    const hp = clamp(y / (hero.offsetHeight - vh));
-    const a = ease(clamp(hp / .55)), b = ease(clamp((hp - .25) / .6));
-    vid.style.setProperty('--blur', (9 * (1 - a)).toFixed(2) + 'px');
-    vid.style.setProperty('--dim', (.55 + .45 * a).toFixed(3));
-    const s = 1 - .2 * b;
-    screen.style.transform = `scale(${s.toFixed(4)})`;
-    screen.style.borderRadius = (28 * b).toFixed(1) + 'px';
-    copy.style.opacity = (1 - a * 1.4).toFixed(3);
-    copy.style.transform = `translateY(${(-60 * a).toFixed(1)}px) scale(${(1 - .06 * a).toFixed(4)})`;
-    cue.style.opacity = (1 - hp * 6).toFixed(3);
-    cap.style.opacity = clamp((hp - .55) / .2).toFixed(3);
+    // apertura: il desktop sfocato si mette a fuoco e diventa una finestra
+    const hero = $('top'), hp = clamp(y / (hero.offsetHeight - vh));
+    const a = ease(clamp(hp / .5)), b = ease(clamp((hp - .3) / .6));
+    const v = $('heroVid'), desk = $('desk');
+    v.style.setProperty('--b', (10 * (1 - a)).toFixed(2) + 'px');
+    v.style.setProperty('--l', (.6 + .4 * a).toFixed(3));
+    desk.style.transform = `translateY(${(4 * b).toFixed(2)}vh) scale(${(1 - .16 * b).toFixed(4)})`;
+    desk.style.borderRadius = (14 / (1 - .16 * b) * b).toFixed(1) + 'px';
+    desk.style.overflow = 'hidden';
+    desk.style.setProperty('--edgew', (1.5 / (1 - .16 * b) * b).toFixed(2) + 'px');
+    $('title').style.opacity = (1 - a * 1.6).toFixed(3);
+    $('title').style.transform = `translateY(${(-40 * a).toFixed(1)}px)`;
+    $('bigclock').style.opacity = (1 - a * 1.6).toFixed(3);
+    $('rec').style.opacity = (.9 - a * 1.6).toFixed(3);
 
-    // scorrimento orizzontale delle schede
-    if (!mobile()) {
-      const sp = clamp((y - smooth.offsetTop) / (smooth.offsetHeight - vh));
-      const max = rail.scrollWidth - innerWidth + innerWidth * .08;
-      rail.style.transform = `translateX(${(-max * ease(sp)).toFixed(1)}px)`;
+    // finestre che si piegano fuori dal basso mentre scorri
+    for (const w of wins) {
+      if (w.classList.contains('gone') || w.classList.contains('folding')) { if (w.classList.contains('folding')) shape(w, 0); continue }
+      if (reduce) continue;
+      const r = w.getBoundingClientRect();
+      let p = ease(clamp((vh - r.top) / (vh * .8)));
+      if (w.dataset.reopen) { const k = clamp((performance.now() - w.dataset.reopen) / 650); p = Math.min(p, ease(k)); if (k >= 1) delete w.dataset.reopen }
+      shape(w, p);
     }
 
-    // la piega: dal Dock (in basso al centro) fino al rettangolo intero
-    if (!reduce) for (const f of folds) {
-      const r = f.getBoundingClientRect();
-      const p = ease(clamp((vh - r.top) / (vh * .75)));
-      const far = ease(clamp(p * 1.25)), near = p * p * (3 - 2 * p);   // il lato lontano arriva prima
-      const half = 4 + 46 * near, halfTop = 4 + 46 * far;
-      f.style.setProperty('--a', (50 - half) + '%');
-      f.style.setProperty('--b', (50 + half) + '%');
-      f.style.setProperty('--c', (50 + halfTop) + '%');
-      f.style.setProperty('--e', (50 - halfTop) + '%');
-      f.style.setProperty('--d', (100 - 100 * far) + '%');
-    }
+    // barra e sfondo
+    let cur = 0;
+    secs.forEach((s, i) => { if (s.getBoundingClientRect().top < vh * .45) cur = i });
+    ws.forEach((l, i) => l.classList.toggle('on', i === cur));
+    wall2.classList.toggle('on', cur === 1);
 
-    // onda: colori di Oct4pus, si muove anche con lo scorrimento
-    if (waveOn && !reduce) {
-      cx.clearRect(0, 0, W, H);
-      const ph = t / 900 + y / 260;
-      const cols = ['rgba(165,148,255,.55)', 'rgba(255,79,94,.45)', 'rgba(240,195,168,.35)'];
-      cols.forEach((c, k) => {
-        cx.beginPath();
-        for (let x = 0; x <= W; x += 6) {
-          const n = x / W;
-          const amp = (H * .22) * (0.4 + .6 * Math.sin(n * Math.PI));
-          const yy = H * .62 + Math.sin(n * (7 + k * 2.3) + ph * (1 + k * .35)) * amp * (.6 + .4 * Math.sin(ph * .7 + k));
-          x ? cx.lineTo(x, yy) : cx.moveTo(x, yy);
-        }
-        cx.strokeStyle = c; cx.lineWidth = 2.2; cx.stroke();
-      });
-    }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
